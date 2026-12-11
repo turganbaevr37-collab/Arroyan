@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D & AR Моделдер Көрмесі | БЖБ</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      max-width: 720px;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .showcase-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+      width: 100%;
+      max-width: 900px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer-wrapper {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+
+    .ar-button {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.45);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ar-button:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .ar-button:active {
+      transform: translateY(0);
+    }
+
+    .controls-panel {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .model-info h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .model-info p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .model-switcher {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .switch-btn {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid transparent;
+      padding: 0.6rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .switch-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .switch-btn.active {
+      background: var(--text-main);
+      color: #ffffff;
+    }
+
+    .rotate-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rotate-toggle input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .viewer-wrapper {
+        height: 380px;
+      }
+      .controls-panel {
+        padding: 1.25rem;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">БЖБ ЖОБАСЫ • WEB 3D & AR</span>
+    <h1>Интерактивті 3D және AR Модельдер</h1>
+    <p>Модельді айналдыру, үлкейту және смартфон камерасы арқылы шынайы кеңістікте (AR) көру мүмкіндігі</p>
+  </header>
+
+  <main class="showcase-card">
+    <div class="viewer-wrapper">
+      <model-viewer
+        id="arViewer"
+        src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+        ios-src="https://modelviewer.dev/shared-assets/models/Astronaut.usdz"
+        alt="3D Модель"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        camera-controls
+        auto-rotate
+        rotation-per-second="30deg"
+        shadow-intensity="1"
+        shadow-softness="0.8"
+        exposure="1.05"
+        tone-mapping="neutral">
+
+        <button slot="ar-button" class="ar-button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          AR режимінде көру
+        </button>
+      </model-viewer>
+    </div>
+
+    <div class="controls-panel">
+      <div class="model-info">
+        <h2 id="modelTitle">Ғарышкер (Astronaut)</h2>
+        <p id="modelDesc">Толық 360° айналатын 3D скафандр моделі</p>
+      </div>
+
+      <div class="model-switcher">
+        <button class="switch-btn active" onclick="selectModel(0, this)">Ғарышкер</button>
+        <button class="switch-btn" onclick="selectModel(1, this)">Робот</button>
+        <button class="switch-btn" onclick="selectModel(2, this)">Зымыран</button>
+      </div>
+
+      <label class="rotate-toggle">
+        <input type="checkbox" id="autoRotateCheck" checked onchange="toggleRotate(this.checked)" />
+        Авто-айналу
+      </label>
+    </div>
+  </main>
+
+  <script>
+    const models = [
+      {
+        title: "Ғарышкер (Astronaut)",
+        desc: "Толық 360° айналатын 3D скафандр моделі",
+        glb: "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+        usdz: "https://modelviewer.dev/shared-assets/models/Astronaut.usdz"
+      },
+      {
+        title: "Робот (Robot Expressive)",
+        desc: "Интерактивті механикалық робот моделі",
+        glb: "https://modelviewer.dev/shared-assets/models/RobotExpressive.glb",
+        usdz: ""
+      },
+      {
+        title: "Зымыран (Neil Armstrong Suit / Space)",
+        desc: "Ғарыштық зерттеулерге арналған 3D нысан",
+        glb: "https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb",
+        usdz: ""
+      }
+    ];
+
+    const viewer = document.getElementById("arViewer");
+    const titleEl = document.getElementById("modelTitle");
+    const descEl = document.getElementById("modelDesc");
+
+    function selectModel(index, btn) {
+      const item = models[index];
+      viewer.src = item.glb;
+      if (item.usdz) {
+        viewer.setAttribute("ios-src", item.usdz);
+      } else {
+        viewer.removeAttribute("ios-src");
+      }
+      titleEl.textContent = item.title;
+      descEl.textContent = item.desc;
+
+      document.querySelectorAll(".switch-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function toggleRotate(isChecked) {
+      if (isChecked) {
+        viewer.setAttribute("auto-rotate", "");
+      } else {
+        viewer.removeAttribute("auto-rotate");
+      }
+    }
+  </script>
+
+</body>
+</html>ыы
